@@ -87,7 +87,7 @@ All four members can use one laptop. Or each person records their own part on th
 | 6 | Sehaa | **Attacker** → keep offset and `3` → **Change one byte** | Old byte `0x32 ('2')`, new byte `0x33 ('3')`, version 1.2.0 → 1.3.0. Both SHA-256 hashes side by side, with the changed characters highlighted |
 | 7 | Sehaa | **Device** → **Check for update / Download** | Red card: **INVALID – InvalidSignature – update rejected**, raised `cryptography.exceptions.InvalidSignature`. Row 2a appears |
 | 8 | Sehaa | **Attacker** → **Generate attacker key pair** | An unrelated key pair with a different fingerprint |
-| 9 | Sehaa | **Attacker** → **9a · Put original file back**, then **9b · Replace device's trusted key**, then **Device** → **Check for update** | Red card: **INVALID**. Key owner shows *ATTACKER key*. Row 2b appears |
+| 9 | Sehaa | **Attacker** → **9a · Put original file back**, then **9b · Replace device's trusted key** (both get a ✓), then **9c · Check on Device →** (it opens the Device tab and runs the check) | Red card: **INVALID**. Key owner shows *ATTACKER key*. Row 2b appears. Step 9 is only finished after 9c |
 | – | Sehaa | **Results** tab | Shows Tests 1, 2a and 2b (use this instead of, or together with, Slide 5) |
 | 10 | Alya | **Device** → **Install publisher public key as trusted** (undo Step 9), then **Publisher** → **Sign same file again (.sig2)** | Two signatures side by side for the **same** file. They are **DIFFERENT** (random salt) |
 | 11 | Alya | **Device** → **Check for update / Download** | Green card: **VALID** with `update_v1.2.bin.sig2`. Results row "extra": both VALID |

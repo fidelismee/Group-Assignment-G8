@@ -193,6 +193,19 @@ b { font-weight: 650; }
   animation: spin .7s linear infinite;
 }
 .btn.xl { width: 100%; font-size: 1.25rem; padding: .8rem 1rem; }
+.btn.btn-ghost {
+  background: transparent; color: var(--dev); box-shadow: none;
+  border: 2px solid var(--dev);
+}
+.btn.btn-ghost:hover:not(:disabled) { background: var(--dev-soft); filter: none; }
+.btn.btn-ghost.busy::after { border-color: color-mix(in srgb, var(--dev) 30%, transparent); border-top-color: var(--dev); }
+.substeps { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .55rem 0 0; font-size: .9rem; color: var(--ink-2); }
+.substeps .ok { color: var(--dev); font-weight: 600; }
+.warn-note { margin: .6rem 0 0; padding: .45rem .65rem; border-radius: .45rem; font-size: .92rem;
+  background: var(--res-soft); border: 1px solid color-mix(in srgb, var(--res) 40%, transparent); }
+.next-link { border: 0; background: none; padding: 0; text-align: left; color: var(--ink-2); font-size: .92rem;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next-link:hover { color: var(--ink); text-decoration: underline; }
 .link { border: 0; background: none; color: var(--c); text-decoration: underline; font-size: .92rem; padding: 0; }
 
 textarea {

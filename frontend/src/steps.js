@@ -9,7 +9,7 @@ export const STEPS = [
   { id: "6", who: "Sehaa", tab: "attacker", text: "Attacker → Change one byte" },
   { id: "7", who: "Sehaa", tab: "device", text: "Device → Check for update (expect INVALID)" },
   { id: "8", who: "Sehaa", tab: "attacker", text: "Attacker → Generate attacker key pair" },
-  { id: "9", who: "Sehaa", tab: "attacker", text: "Attacker → 9a put original back, 9b replace key, then Device → Check" },
+  { id: "9", who: "Sehaa", tab: "attacker", text: "Attacker → 9a put original back, 9b replace key, 9c check on Device" },
   { id: "10", who: "Alya", tab: "publisher", text: "Device → re-install publisher key, then Publisher → Sign same file again" },
   { id: "11", who: "Alya", tab: "device", text: "Device → Check for update (.sig2, expect VALID)" },
   { id: "12", who: "Alya", tab: "attacker", text: "Optional: Attacker → replace key + sign malicious file, then Device → Check" },

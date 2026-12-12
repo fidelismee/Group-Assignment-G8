@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActionButton, Card, KV, KeyRows, diffChars } from "../ui.jsx";
 
-export default function Attacker({ state, busy, act, focusStep }) {
+export default function Attacker({ state, busy, act, focusStep, checkOnDevice }) {
   const [bytes, setBytes] = useState(null);
   const [offset, setOffset] = useState(null);
   const [newChar, setNewChar] = useState("3");
@@ -22,6 +22,11 @@ export default function Attacker({ state, busy, act, focusStep }) {
   const off = bytes && offset !== null ? Math.max(0, Math.min(bytes.length - 1, offset)) : 0;
   const charOk = newChar.length === 1 && newChar.charCodeAt(0) < 256;
   const t = state.last_tamper;
+  const restored = state.served?.kind === "original";
+  const keySwapped = state.trusted_key?.owner === "attacker";
+  const checkBtn = (label) => (
+    <ActionButton id="check" busy={busy} ghost onClick={checkOnDevice}>{label}</ActionButton>
+  );
 
   return (
     <div className="cols att">
@@ -44,6 +49,7 @@ export default function Attacker({ state, busy, act, focusStep }) {
           </ActionButton>
         </div>
         {t && <TamperResult t={t} />}
+        {t && state.served?.kind === "tampered" && <div className="row">{checkBtn("Step 7 · Check on Device →")}</div>}
       </Card>
 
       <div className="stack">
@@ -55,15 +61,21 @@ export default function Attacker({ state, busy, act, focusStep }) {
         </Card>
 
         <Card step="9" title="Wrong / replaced public key" focus={focusStep === "9"}>
-          <p className="hint">For Test 2b: undo the file change, then make the device trust the attacker key.</p>
+          <p className="hint">For Test 2b: undo the file change, make the device trust the attacker key,
+            then check on the Device.</p>
           <div className="row">
             <ActionButton id="restore" busy={busy} onClick={() => act("restore", "/api/attacker/restore")}>
-              9a · Put original file back
+              {restored ? "✓ " : ""}9a · Put original file back
             </ActionButton>
             <ActionButton id="replace" busy={busy} onClick={() => act("replace", "/api/attacker/replace-key")}>
-              9b · Replace device's trusted key
+              {keySwapped ? "✓ " : ""}9b · Replace device's trusted key
             </ActionButton>
+            {checkBtn("9c · Check on Device →")}
           </div>
+          <p className="substeps">
+            <span className={restored ? "ok" : ""}>{restored ? "✓" : "○"} server serves the original file</span>
+            <span className={keySwapped ? "ok" : ""}>{keySwapped ? "✓" : "○"} device trusts the attacker key</span>
+          </p>
         </Card>
 
         <Card step="12" title="Sign a malicious file" focus={focusStep === "12"}>
@@ -71,6 +83,7 @@ export default function Attacker({ state, busy, act, focusStep }) {
           <ActionButton id="malicious" busy={busy} onClick={() => act("malicious", "/api/attacker/sign-malicious")}>
             Attacker signs malicious file
           </ActionButton>
+          {state.served?.kind === "malicious" && <div className="row">{checkBtn("Check on Device →")}</div>}
         </Card>
 
         <Card step="13" title="Replay old version" focus={focusStep === "13"}>
@@ -78,6 +91,12 @@ export default function Attacker({ state, busy, act, focusStep }) {
           <ActionButton id="replay" busy={busy} onClick={() => act("replay", "/api/attacker/replay-old")}>
             Replay old version (v1.1.0)
           </ActionButton>
+          {state.served?.kind === "old" && (
+            <div className="row">
+              {checkBtn("Check on Device →")}
+              <span className="muted">Reject older versions: <b>{state.reject_older ? "ON" : "OFF"}</b></span>
+            </div>
+          )}
         </Card>
       </div>
     </div>
@@ -125,7 +144,7 @@ function TamperResult({ t }) {
         <div className="box changed"><h4>SHA-256 changed</h4><div className="hash">{b}</div></div>
       </div>
       <p className="note">1 byte changed → <b>{n} of 64</b> hash characters changed. File version is now
-        {" "}<b>v{t.version_changed}</b>. Next: <i>Check for update</i> on the Device (Step 7).</p>
+        {" "}<b>v{t.version_changed}</b>.</p>
     </>
   );
 }

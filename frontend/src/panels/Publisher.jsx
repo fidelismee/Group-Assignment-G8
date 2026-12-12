@@ -1,6 +1,6 @@
 import { ActionButton, Card, KV, KeyRows, Term, diffChars } from "../ui.jsx";
 
-export default function Publisher({ state, busy, act, focusStep, text, setText, defaultText }) {
+export default function Publisher({ state, busy, act, focusStep, text, setText, defaultText, checkOnDevice }) {
   const s1 = state.last_sign;
   const s2 = state.last_sign2;
 
@@ -60,7 +60,16 @@ export default function Publisher({ state, busy, act, focusStep, text, setText, 
           <ActionButton id="sign2" busy={busy} onClick={() => act("sign2", "/api/publisher/sign-again")}>
             Sign same file again (.sig2)
           </ActionButton>
+          {state.trusted_key && state.trusted_key.owner !== "publisher" && (
+            <p className="warn-note">The device still trusts the <b>attacker</b> key (from Step 9). Re-install the
+              publisher key on the Device first, or Step 11 will show INVALID.</p>
+          )}
           {s2 && <SigCompare s2={s2} />}
+          {s2 && state.served?.kind === "sig2" && (
+            <div className="row">
+              <ActionButton id="check" busy={busy} ghost onClick={checkOnDevice}>Step 11 · Check on Device →</ActionButton>
+            </div>
+          )}
         </Card>
 
         <Card title="Downloads" className="downloads-card">
@@ -86,7 +95,7 @@ function SigCompare({ s2 }) {
         <div className="box changed"><h4>.sig2 (second)</h4><div className="hash">{b}</div></div>
       </div>
       <p className="note">Same file, same key. Signatures are <b>{s2.different ? "DIFFERENT" : "the same"}</b>
-        {" "}({n} of 64 hex characters differ). Next: <i>Check for update</i> on the Device (Step 11).</p>
+        {" "}({n} of 64 hex characters differ).</p>
     </>
   );
 }

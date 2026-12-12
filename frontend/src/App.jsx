@@ -106,7 +106,12 @@ export default function App() {
   };
 
   const done = useMemo(() => doneSteps(state), [state]);
-  const next = STEPS.find((s) => !done.has(s.id));
+  // Next = first unfinished step after the latest finished one (so skipping Step 1 doesn't stick).
+  const lastDone = STEPS.reduce((last, s, i) => (done.has(s.id) ? i : last), -1);
+  const next = STEPS.slice(lastDone + 1).find((s) => !done.has(s.id)) || STEPS.find((s) => !done.has(s.id));
+  const nextText = next ? nextHint(next, state) : null;
+  // Device checks are run from other tabs too: switch to the Device tab so the verdict is on screen.
+  const checkOnDevice = () => { setTab("device"); act("check", "/api/device/check"); };
   const goStep = (s) => { setTab(s.tab); setFocusStep(s.id); };
   const [, title, subtitle, blurb] = TABS.find((t) => t[0] === tab);
   const served = state?.served;
@@ -152,7 +157,7 @@ export default function App() {
 
         <div className="body">
           <main className="workspace">
-            <StepRail done={done} next={next} onGo={goStep} />
+            <StepRail done={done} next={next} nextText={nextText} onGo={goStep} />
             <div className="panel-head">
               <h2>{title}</h2>
               <span className="role-sub">{subtitle}</span>
@@ -161,10 +166,10 @@ export default function App() {
             <div className="page" key={tab}>
               {!state ? <div className="loading">Loading…</div> : (
                 <>
-                  {tab === "publisher" && <Publisher state={state} busy={busy} act={act} focusStep={focusStep}
+                  {tab === "publisher" && <Publisher state={state} busy={busy} act={act} focusStep={focusStep} checkOnDevice={checkOnDevice}
                                                      text={text} setText={setText} defaultText={defaultText} />}
                   {tab === "device" && <Device state={state} busy={busy} act={act} focusStep={focusStep} checkSeq={checkSeq} />}
-                  {tab === "attacker" && <Attacker state={state} busy={busy} act={act} focusStep={focusStep} />}
+                  {tab === "attacker" && <Attacker state={state} busy={busy} act={act} focusStep={focusStep} checkOnDevice={checkOnDevice} />}
                   {tab === "settings" && <Settings info={info} busy={busy} act={act} focusStep={focusStep} />}
                   {tab === "results" && <Results state={state} />}
                 </>
@@ -183,7 +188,23 @@ export default function App() {
   );
 }
 
-function StepRail({ done, next, onGo }) {
+// The next thing to click, made more precise for steps that have several clicks.
+function nextHint(step, state) {
+  if (!state) return step.text;
+  const served = state.served?.kind;
+  const owner = state.trusted_key?.owner;
+  if (step.id === "7" && served === "tampered") return "Device → Check for update (expect INVALID)";
+  if (step.id === "9") {
+    if (served !== "original") return "Attacker → 9a · Put original file back";
+    if (owner !== "attacker") return "Attacker → 9b · Replace device's trusted key";
+    return "9c · Device → Check for update (expect INVALID)";
+  }
+  if (step.id === "10" && owner !== "publisher") return "Device → Install publisher public key as trusted, then Publisher → Sign same file again";
+  if (step.id === "11" && served === "sig2") return "Device → Check for update (.sig2, expect VALID)";
+  return step.text;
+}
+
+function StepRail({ done, next, nextText, onGo }) {
   const groups = ["Fidel", "Sehaa", "Alya"];
   return (
     <div className="rail">
@@ -199,7 +220,11 @@ function StepRail({ done, next, onGo }) {
         </div>
       ))}
       <div className="rail-next">
-        {next ? <><b>Next · Step {next.id}</b> {next.text}</> : <b>All steps done ✓</b>}
+        {next ? (
+          <button type="button" className="next-link" onClick={() => onGo(next)} title="Go to this step">
+            <b>Next · Step {next.id}</b> {nextText}
+          </button>
+        ) : <b>All steps done ✓</b>}
       </div>
     </div>
   );
