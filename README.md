@@ -6,6 +6,23 @@ Fictional story: the Faculty IT Team publishes **CampusDesk Client v1.2.0**. Stu
 devices download it from an update server and must reject any changed file.
 All files and keys are **fake test data**.
 
+## Get the code
+
+Repository: https://github.com/fidelismee/Group-Assignment-G8
+
+```
+git clone https://github.com/fidelismee/Group-Assignment-G8.git
+cd Group-Assignment-G8
+```
+
+Already cloned from the old address (`Group-Assignment-G8-`, with a dash)? Point your copy at the new one:
+
+```
+git remote set-url origin https://github.com/fidelismee/Group-Assignment-G8.git
+```
+
+(Use `git@github.com:fidelismee/Group-Assignment-G8.git` instead if you use SSH.)
+
 ## Run
 
 Needs Python 3.10 or newer. No internet is needed after the install.
