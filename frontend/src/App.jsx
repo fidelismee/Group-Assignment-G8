@@ -12,9 +12,10 @@ const TABS = [
   ["device", "Device", "Student laptop", "Downloads the update over HTTP and verifies it with the key it trusts."],
   ["attacker", "Attacker", "network / server", "Can change files and replay old ones, but has no publisher private key."],
   ["settings", "Settings", "tool and version", "Read live from the running Python process."],
-  ["results", "Results", "filled automatically", "Each row comes from a real device check."],
+  ["results", "Results", "test summary", "Each row comes from a real device check."],
 ];
-const SCALES = [13, 14, 15, 16, 17, 18];
+// Text-size multipliers on top of the automatic, window-height-based size (see styles.css).
+const SCALES = [0.8, 0.9, 1, 1.1, 1.2, 1.3];
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -33,7 +34,7 @@ export default function App() {
   const [focusStep, setFocusStep] = useState(null);
   const [checkSeq, setCheckSeq] = useState(0);
   const [logOpen, setLogOpen] = useState(() => store.get("g08-log") !== "closed");
-  const [scale, setScale] = useState(() => Number(store.get("g08-scale")) || 16);
+  const [scale, setScale] = useState(() => SCALES.find((z) => String(z) === store.get("g08-zoom")) || 1);
   const toastTimer = useRef();
 
   const showToast = useCallback((msg) => {
@@ -78,8 +79,8 @@ export default function App() {
 
   useEffect(() => { store.set("g08-tab", tab); }, [tab]);
   useEffect(() => {
-    document.documentElement.style.fontSize = scale + "px";
-    store.set("g08-scale", String(scale));
+    document.documentElement.style.setProperty("--zoom", String(scale));
+    store.set("g08-zoom", String(scale));
   }, [scale]);
 
   // Scroll a highlighted card into view, then drop the highlight.
@@ -119,48 +120,59 @@ export default function App() {
   return (
     <TipContext.Provider value={setTip}>
       <div className={`app role-${ROLE_OF_TAB[tab]}${logOpen ? "" : " log-closed"}`}>
-        <header className="top">
+        <div className="utility">
+          <span className="utility-note">
+            Course project demo · WIC3002 Cryptography · Group G08 · <b>Not an official government website</b>
+          </span>
+          <div className="utility-tools">
+            <Clock />
+            <span className="sep" />
+            <span className="tool-label">Text size</span>
+            <button type="button" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)])}
+                    disabled={scale === SCALES[0]} aria-label="Smaller text">A−</button>
+            <button type="button" onClick={() => setScale(1)} aria-label="Default text size">A</button>
+            <button type="button" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)])}
+                    disabled={scale === SCALES[SCALES.length - 1]} aria-label="Larger text">A+</button>
+            <span className="sep" />
+            <button type="button" onClick={toggleTheme}>Light / Dark</button>
+          </div>
+        </div>
+
+        <header className="masthead">
           <div className="brand">
-            <div className="mark">G08</div>
+            <Emblem />
             <div className="brand-text">
-              <h1>RSA-PSS <span>+</span> SHA-256</h1>
-              <p>CampusDesk Client v1.2.0 update check · <span className="fake">FAKE TEST DATA</span></p>
+              <span className="agency">Faculty IT Team <i>(fictional)</i></span>
+              <h1>Software Update Verification Portal</h1>
+              <span className="tagline">CampusDesk Client v1.2.0 · RSA-PSS with SHA-256 · <b className="fake">FAKE TEST DATA</b></span>
             </div>
           </div>
-
-          <nav className="tabs" role="tablist">
-            {TABS.map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id}
-                      className={`tab t-${ROLE_OF_TAB[id]}${tab === id ? " active" : ""}`} onClick={() => setTab(id)}>
-                <span className="sw" />{label}
-                {id === "results" && state && <span className="count">{state.results.length}</span>}
-              </button>
-            ))}
-          </nav>
-
-          <div className="top-actions">
+          <div className="mast-actions">
             <div className={`served k-${served?.kind || "none"}`} title="What the update server is serving now">
-              <span className="dot" />
-              <span className="served-label">Server:</span>
-              <b>{served ? served.file_label : "empty"}</b>
+              <span className="served-label">Update server now serves</span>
+              <b><span className="dot" />{served ? `${served.file_label} · ${served.sig_label}` : "nothing yet"}</b>
             </div>
-            <div className="seg" title="Text size">
-              <button type="button" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)])}
-                      disabled={scale === SCALES[0]}>A−</button>
-              <button type="button" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)])}
-                      disabled={scale === SCALES[SCALES.length - 1]}>A+</button>
-            </div>
-            <button type="button" className="icon-btn" onClick={toggleTheme} title="Light / dark theme">◐</button>
-            <button type="button" className="reset" onClick={reset} disabled={!!busy}>⟲ Reset demo</button>
+            <button type="button" className="reset" onClick={reset} disabled={!!busy}>Reset demo</button>
           </div>
         </header>
+
+        <nav className="menubar" role="tablist">
+          {TABS.map(([id, label, sub]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id}
+                    className={`tab t-${ROLE_OF_TAB[id]}${tab === id ? " active" : ""}`} onClick={() => setTab(id)}>
+              <span className="sw" />{label}
+              <small>{sub}</small>
+              {id === "results" && state && <span className="count">{state.results.length}/7</span>}
+            </button>
+          ))}
+        </nav>
 
         <div className="body">
           <main className="workspace">
             <StepRail done={done} next={next} nextText={nextText} onGo={goStep} />
             <div className="panel-head">
-              <h2>{title}</h2>
-              <span className="role-sub">{subtitle}</span>
+              <div className="crumb">Home <span>›</span> {title}</div>
+              <h2>{title} <span className="role-sub">{subtitle}</span></h2>
               <p>{blurb}</p>
             </div>
             <div className="page" key={tab}>
@@ -204,17 +216,39 @@ function nextHint(step, state) {
   return step.text;
 }
 
+// A generic shield emblem (not a real government crest).
+function Emblem() {
+  return (
+    <svg className="emblem" viewBox="0 0 64 72" aria-hidden="true">
+      <path d="M32 2 L60 12 V36 C60 53 47 64 32 70 C17 64 4 53 4 36 V12 Z" fill="#0b2a5b" stroke="#c9a227" strokeWidth="3" />
+      <path d="M32 10 L52 17 V36 C52 48 43 56 32 61 C21 56 12 48 12 36 V17 Z" fill="none" stroke="#c9a227" strokeWidth="1.5" />
+      <text x="32" y="42" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="16" fill="#ffffff">G08</text>
+    </svg>
+  );
+}
+
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const date = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return <span className="clock">{date} · {now.toLocaleTimeString("en-GB")}</span>;
+}
+
 function StepRail({ done, next, nextText, onGo }) {
   const groups = ["Fidel", "Sehaa", "Alya"];
   return (
     <div className="rail">
+      <span className="rail-title">Demo steps</span>
       {groups.map((who) => (
         <div className="rail-group" key={who}>
           <span className="who">{who}</span>
           {STEPS.filter((s) => s.who === who).map((s) => (
             <button key={s.id} type="button" title={`Step ${s.id}: ${s.text}`} onClick={() => onGo(s)}
                     className={`chip c-${ROLE_OF_TAB[s.tab]}${done.has(s.id) ? " done" : ""}${next?.id === s.id ? " next" : ""}`}>
-              {done.has(s.id) ? "✓" : ""}{s.id}
+              {s.id}
             </button>
           ))}
         </div>
@@ -244,8 +278,8 @@ function LogPanel({ log, open, onToggle }) {
         <button type="button" className="log-toggle" onClick={onToggle} title={open ? "Hide log" : "Show log"}>
           {open ? "»" : "«"}
         </button>
-        <span className="log-title"><span className="blink">▍</span>Activity log</span>
-        {open && <span className="log-note">real calls · real output</span>}
+        <span className="log-title">Activity log</span>
+        {open && <span className="log-note">real library calls and output</span>}
       </div>
       {open && (
         <div className="log-body" ref={body}>

@@ -52,7 +52,7 @@ export default function Attacker({ state, busy, act, focusStep, checkOnDevice })
         {t && state.served?.kind === "tampered" && <div className="row">{checkBtn("Step 7 · Check on Device →")}</div>}
       </Card>
 
-      <div className="stack">
+      <div className="att-side">
         <Card step="8" title="Attacker key pair" focus={focusStep === "8"}>
           <ActionButton id="attkey" busy={busy} onClick={() => act("attkey", "/api/attacker/keygen")}>
             Generate attacker key pair

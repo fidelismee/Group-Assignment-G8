@@ -36,7 +36,7 @@ export default function Device({ state, busy, act, focusStep, checkSeq }) {
       <Card step="5b · 7 · 9 · 11" title="Check for update" grow
             focus={["5b", "7", "9", "11", "12"].includes(focusStep)}>
         <ActionButton id="check" xl busy={busy} onClick={() => act("check", "/api/device/check")}>
-          ⬇ Check for update / Download
+          Check for update / Download
         </ActionButton>
         <Verdict c={state.last_check} seq={checkSeq} />
         {state.last_check && <Inputs c={state.last_check} />}

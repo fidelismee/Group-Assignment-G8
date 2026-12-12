@@ -76,7 +76,7 @@ export default function Publisher({ state, busy, act, focusStep, text, setText, 
           {state.downloads.length ? (
             <div className="downloads">
               {state.downloads.map((n) => (
-                <a key={n} href={`/download/${encodeURIComponent(n)}`} download>⬇ {n}</a>
+                <a key={n} href={`/download/${encodeURIComponent(n)}`} download>{n}</a>
               ))}
             </div>
           ) : <p className="hint">Appear after Step 4.</p>}
